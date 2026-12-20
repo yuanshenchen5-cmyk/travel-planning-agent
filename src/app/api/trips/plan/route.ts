@@ -23,8 +23,11 @@ const REQUEST_TIMEOUT_MS = 55000;
 // 基础限流：同一 IP 10 分钟内最多 10 次生成请求。
 // 说明：这是单实例内存计数，Vercel 多实例/冷启动下并非全局精确限流，
 // 但足以避免链接公开后被单个来源刷爆模型额度。
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX = 10;
+// 本地跑 benchmark 时可通过 RATE_LIMIT_MAX / RATE_LIMIT_WINDOW_MS 放宽，
+// 线上不设置这两个变量，仍保持 10 次 / 10 分钟。
+const RATE_LIMIT_WINDOW_MS =
+  Number(process.env.RATE_LIMIT_WINDOW_MS) || 10 * 60 * 1000;
+const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX) || 10;
 const rateLimitHits = new Map<string, number[]>();
 
 function checkRateLimit(request: Request) {
@@ -91,7 +94,7 @@ export async function POST(request: Request) {
         error: {
           code: "RATE_LIMITED",
           message: "请求过于频繁，请稍后再试",
-          detail: `同一 IP 在 10 分钟内最多发起 ${RATE_LIMIT_MAX} 次生成请求，请在 ${rateLimit.retryAfter} 秒后重试。`,
+          detail: `同一 IP 在 ${Math.round(RATE_LIMIT_WINDOW_MS / 60000)} 分钟内最多发起 ${RATE_LIMIT_MAX} 次生成请求，请在 ${rateLimit.retryAfter} 秒后重试。`,
           retryable: true,
           status: 429,
           endpoint: PLANNER_ENDPOINTS.createPlan,
@@ -274,6 +277,13 @@ export async function POST(request: Request) {
       message?: { content?: string };
       finish_reason?: string;
     }[];
+    usage?: {
+      prompt_tokens?: number;
+      completion_tokens?: number;
+      total_tokens?: number;
+      prompt_cache_hit_tokens?: number;
+      prompt_cache_miss_tokens?: number;
+    };
   } | null;
 
   const choice = completion?.choices?.[0];
@@ -361,6 +371,15 @@ export async function POST(request: Request) {
   const latencyMs = Date.now() - startedAt;
   const plan = buildTripFromOutput(output, planRequest, taskId);
 
+  const usage = completion?.usage
+    ? {
+        promptTokens: completion.usage.prompt_tokens ?? null,
+        completionTokens: completion.usage.completion_tokens ?? null,
+        totalTokens: completion.usage.total_tokens ?? null,
+        estimated: false,
+      }
+    : null;
+
   return NextResponse.json({
     ok: true,
     plan,
@@ -369,6 +388,7 @@ export async function POST(request: Request) {
       model: MODEL,
       latencyMs,
       source: "real",
+      usage,
     },
   });
 }
