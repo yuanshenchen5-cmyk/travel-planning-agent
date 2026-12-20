@@ -1,0 +1,423 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-20T06:01:16.032Z",
+    "base": "http://localhost:3100",
+    "model": "deepseek-chat",
+    "scenarios": 9
+  },
+  "summary": {
+    "total": 9,
+    "success": 6,
+    "successRate": 66.7,
+    "avgLatency": 12.64,
+    "medianLatency": 11.07,
+    "p95Latency": 24.65,
+    "datesPass": 6,
+    "budgetPass": 6,
+    "slicesPass": 6,
+    "duplicatePass": 6,
+    "actualUsageCount": 6,
+    "estimatedUsageCount": 0,
+    "errorDistribution": [
+      {
+        "code": "OUTPUT_INVALID",
+        "count": 3
+      }
+    ]
+  },
+  "results": [
+    {
+      "index": 1,
+      "scenario": "成都 3 天 · ¥4000 · relaxed",
+      "request": {
+        "origin": "上海",
+        "destination": "成都",
+        "startDate": "2026-09-01",
+        "endDate": "2026-09-03",
+        "budget": 4000,
+        "preferences": [
+          "美食",
+          "历史文化"
+        ],
+        "pace": "relaxed",
+        "travelers": 2,
+        "simulateFailure": "none"
+      },
+      "taskId": "bench_mxvfreyw_1",
+      "model": "deepseek-chat",
+      "status": 200,
+      "ok": true,
+      "latencyMs": 6061,
+      "usage": {
+        "promptTokens": 1288,
+        "completionTokens": 1921,
+        "totalTokens": 3209,
+        "estimated": false
+      },
+      "usageEstimated": false,
+      "retriedForRateLimit": false,
+      "checks": {
+        "daysOk": true,
+        "datesOk": true,
+        "budgetOk": true,
+        "slicesOk": true,
+        "dayBudgetSum": 4000,
+        "sliceSum": 4000,
+        "duplicateAttractions": 0,
+        "unexpectedDestination": false,
+        "valid": true
+      },
+      "error": null,
+      "plan": {
+        "title": "成都3日美食历史文化轻松游",
+        "days": 3,
+        "dayBudgetSum": 4000,
+        "sliceSum": 4000
+      }
+    },
+    {
+      "index": 2,
+      "scenario": "西安 3 天 · ¥6000 · standard",
+      "request": {
+        "origin": "北京",
+        "destination": "西安",
+        "startDate": "2026-09-11",
+        "endDate": "2026-09-13",
+        "budget": 6000,
+        "preferences": [
+          "历史文化"
+        ],
+        "pace": "standard",
+        "travelers": 2,
+        "simulateFailure": "none"
+      },
+      "taskId": "bench_mxvfrk9r_2",
+      "model": "deepseek-chat",
+      "status": 200,
+      "ok": true,
+      "latencyMs": 7477,
+      "usage": {
+        "promptTokens": 1280,
+        "completionTokens": 2513,
+        "totalTokens": 3793,
+        "estimated": false
+      },
+      "usageEstimated": false,
+      "retriedForRateLimit": false,
+      "checks": {
+        "daysOk": true,
+        "datesOk": true,
+        "budgetOk": true,
+        "slicesOk": true,
+        "dayBudgetSum": 6000,
+        "sliceSum": 6000,
+        "duplicateAttractions": 0,
+        "unexpectedDestination": false,
+        "valid": true
+      },
+      "error": null,
+      "plan": {
+        "title": "西安3日历史文化行程（2人）",
+        "days": 3,
+        "dayBudgetSum": 6000,
+        "sliceSum": 6000
+      }
+    },
+    {
+      "index": 3,
+      "scenario": "厦门 3 天 · ¥8500 · intense",
+      "request": {
+        "origin": "深圳",
+        "destination": "厦门",
+        "startDate": "2026-09-21",
+        "endDate": "2026-09-23",
+        "budget": 8500,
+        "preferences": [
+          "美食",
+          "自然风光"
+        ],
+        "pace": "intense",
+        "travelers": 2,
+        "simulateFailure": "none"
+      },
+      "taskId": "bench_mxvfrqnt_3",
+      "model": "deepseek-chat",
+      "status": 200,
+      "ok": true,
+      "latencyMs": 14637,
+      "usage": {
+        "promptTokens": 1286,
+        "completionTokens": 2568,
+        "totalTokens": 3854,
+        "estimated": false
+      },
+      "usageEstimated": false,
+      "retriedForRateLimit": false,
+      "checks": {
+        "daysOk": true,
+        "datesOk": true,
+        "budgetOk": true,
+        "slicesOk": true,
+        "dayBudgetSum": 8500,
+        "sliceSum": 8500,
+        "duplicateAttractions": 0,
+        "unexpectedDestination": false,
+        "valid": true
+      },
+      "error": null,
+      "plan": {
+        "title": "厦门3天美食自然风光深度行程",
+        "days": 3,
+        "dayBudgetSum": 8500,
+        "sliceSum": 8500
+      }
+    },
+    {
+      "index": 4,
+      "scenario": "大理 5 天 · ¥7000 · relaxed",
+      "request": {
+        "origin": "成都",
+        "destination": "大理",
+        "startDate": "2026-10-01",
+        "endDate": "2026-10-05",
+        "budget": 7000,
+        "preferences": [
+          "自然风光",
+          "摄影"
+        ],
+        "pace": "relaxed",
+        "travelers": 2,
+        "simulateFailure": "none"
+      },
+      "taskId": "bench_mxvfs2ku_4",
+      "model": "deepseek-chat",
+      "status": 200,
+      "ok": true,
+      "latencyMs": 11070,
+      "usage": {
+        "promptTokens": 1289,
+        "completionTokens": 3746,
+        "totalTokens": 5035,
+        "estimated": false
+      },
+      "usageEstimated": false,
+      "retriedForRateLimit": false,
+      "checks": {
+        "daysOk": true,
+        "datesOk": true,
+        "budgetOk": true,
+        "slicesOk": true,
+        "dayBudgetSum": 7000,
+        "sliceSum": 7000,
+        "duplicateAttractions": 0,
+        "unexpectedDestination": false,
+        "valid": true
+      },
+      "error": null,
+      "plan": {
+        "title": "大理5天轻松摄影自然风光行程",
+        "days": 5,
+        "dayBudgetSum": 7000,
+        "sliceSum": 7000
+      }
+    },
+    {
+      "index": 5,
+      "scenario": "杭州 5 天 · ¥10000 · standard",
+      "request": {
+        "origin": "上海",
+        "destination": "杭州",
+        "startDate": "2026-10-11",
+        "endDate": "2026-10-15",
+        "budget": 10000,
+        "preferences": [
+          "历史文化",
+          "美食"
+        ],
+        "pace": "standard",
+        "travelers": 2,
+        "simulateFailure": "none"
+      },
+      "taskId": "bench_mxvfsbqw_5",
+      "model": "deepseek-chat",
+      "status": 200,
+      "ok": true,
+      "latencyMs": 11969,
+      "usage": {
+        "promptTokens": 1284,
+        "completionTokens": 4063,
+        "totalTokens": 5347,
+        "estimated": false
+      },
+      "usageEstimated": false,
+      "retriedForRateLimit": false,
+      "checks": {
+        "daysOk": true,
+        "datesOk": true,
+        "budgetOk": true,
+        "slicesOk": true,
+        "dayBudgetSum": 10000,
+        "sliceSum": 10000,
+        "duplicateAttractions": 0,
+        "unexpectedDestination": false,
+        "valid": true
+      },
+      "error": null,
+      "plan": {
+        "title": "杭州5日历史文化与美食之旅",
+        "days": 5,
+        "dayBudgetSum": 10000,
+        "sliceSum": 10000
+      }
+    },
+    {
+      "index": 6,
+      "scenario": "青岛 5 天 · ¥13000 · intense",
+      "request": {
+        "origin": "北京",
+        "destination": "青岛",
+        "startDate": "2026-10-21",
+        "endDate": "2026-10-25",
+        "budget": 13000,
+        "preferences": [
+          "自然风光",
+          "美食"
+        ],
+        "pace": "intense",
+        "travelers": 2,
+        "simulateFailure": "none"
+      },
+      "taskId": "bench_mxvfsllv_6",
+      "model": "deepseek-chat",
+      "status": 502,
+      "ok": false,
+      "latencyMs": 11927,
+      "usage": null,
+      "usageEstimated": false,
+      "retriedForRateLimit": false,
+      "checks": null,
+      "error": {
+        "code": "OUTPUT_INVALID",
+        "message": "模型输出未通过校验",
+        "detail": "第 2 天 景点过多：6 个，intense 节奏上限 5 个"
+      },
+      "plan": null
+    },
+    {
+      "index": 7,
+      "scenario": "成都 7 天 · ¥11000 · standard",
+      "request": {
+        "origin": "上海",
+        "destination": "成都",
+        "startDate": "2026-10-31",
+        "endDate": "2026-11-06",
+        "budget": 11000,
+        "preferences": [
+          "美食",
+          "历史文化",
+          "自然风光"
+        ],
+        "pace": "standard",
+        "travelers": 2,
+        "simulateFailure": "none"
+      },
+      "taskId": "bench_mxvfsvfs_7",
+      "model": "deepseek-chat",
+      "status": 200,
+      "ok": true,
+      "latencyMs": 24649,
+      "usage": {
+        "promptTokens": 1289,
+        "completionTokens": 4362,
+        "totalTokens": 5651,
+        "estimated": false
+      },
+      "usageEstimated": false,
+      "retriedForRateLimit": false,
+      "checks": {
+        "daysOk": true,
+        "datesOk": true,
+        "budgetOk": true,
+        "slicesOk": true,
+        "dayBudgetSum": 10000,
+        "sliceSum": 11000,
+        "duplicateAttractions": 0,
+        "unexpectedDestination": false,
+        "valid": true
+      },
+      "error": null,
+      "plan": {
+        "title": "成都7日美食历史文化自然之旅",
+        "days": 7,
+        "dayBudgetSum": 10000,
+        "sliceSum": 11000
+      }
+    },
+    {
+      "index": 8,
+      "scenario": "广州 7 天 · ¥15000 · intense",
+      "request": {
+        "origin": "深圳",
+        "destination": "广州",
+        "startDate": "2026-11-10",
+        "endDate": "2026-11-16",
+        "budget": 15000,
+        "preferences": [
+          "美食",
+          "历史文化"
+        ],
+        "pace": "intense",
+        "travelers": 2,
+        "simulateFailure": "none"
+      },
+      "taskId": "bench_mxvftf2y_8",
+      "model": "deepseek-chat",
+      "status": 502,
+      "ok": false,
+      "latencyMs": 15532,
+      "usage": null,
+      "usageEstimated": false,
+      "retriedForRateLimit": false,
+      "checks": null,
+      "error": {
+        "code": "OUTPUT_INVALID",
+        "message": "模型输出未通过校验",
+        "detail": "每日预算之和 11000 与总预算 15000 误差超过 ±10%"
+      },
+      "plan": null
+    },
+    {
+      "index": 9,
+      "scenario": "北京 7 天 · ¥20000 · relaxed",
+      "request": {
+        "origin": "上海",
+        "destination": "北京",
+        "startDate": "2026-11-20",
+        "endDate": "2026-11-26",
+        "budget": 20000,
+        "preferences": [
+          "历史文化",
+          "摄影"
+        ],
+        "pace": "relaxed",
+        "travelers": 2,
+        "simulateFailure": "none"
+      },
+      "taskId": "bench_mxvftrou_9",
+      "model": "deepseek-chat",
+      "status": 502,
+      "ok": false,
+      "latencyMs": 14225,
+      "usage": null,
+      "usageEstimated": false,
+      "retriedForRateLimit": false,
+      "checks": null,
+      "error": {
+        "code": "OUTPUT_INVALID",
+        "message": "模型输出未通过校验",
+        "detail": "第 2 天 景点过多：3 个，relaxed 节奏上限 2 个；第 6 天 景点过多：3 个，relaxed 节奏上限 2 个"
+      },
+      "plan": null
+    }
+  ]
+}

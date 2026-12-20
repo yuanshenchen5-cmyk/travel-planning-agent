@@ -189,7 +189,7 @@ export async function POST(request: Request) {
           { role: "user", content: buildTravelPlanUserPrompt(planRequest) },
         ],
         response_format: { type: "json_object" },
-        temperature: 0.3,
+        temperature: 0.2,
         max_tokens: 8192,
         stream: false,
       }),

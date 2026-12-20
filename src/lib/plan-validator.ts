@@ -45,8 +45,8 @@ const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const ATTRACTION_RANGE = {
   relaxed: { min: 1, max: 2 },
-  standard: { min: 1, max: 3 },
-  intense: { min: 1, max: 4 },
+  standard: { min: 1, max: 4 },
+  intense: { min: 1, max: 5 },
 } as const;
 
 const COVER_GRADIENTS = [

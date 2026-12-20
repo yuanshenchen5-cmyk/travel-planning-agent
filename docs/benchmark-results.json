@@ -1,29 +1,24 @@
 {
   "meta": {
-    "generatedAt": "2026-12-20T05:43:10.060Z",
+    "generatedAt": "2026-12-20T06:04:58.583Z",
     "base": "http://localhost:3100",
     "model": "deepseek-chat",
     "scenarios": 9
   },
   "summary": {
     "total": 9,
-    "success": 7,
-    "successRate": 77.8,
-    "avgLatency": 10.8,
-    "medianLatency": 10.53,
-    "p95Latency": 16.21,
-    "datesPass": 7,
-    "budgetPass": 7,
-    "slicesPass": 7,
-    "duplicatePass": 7,
-    "actualUsageCount": 7,
+    "success": 9,
+    "successRate": 100,
+    "avgLatency": 12.94,
+    "medianLatency": 11.67,
+    "p95Latency": 30.84,
+    "datesPass": 9,
+    "budgetPass": 9,
+    "slicesPass": 9,
+    "duplicatePass": 9,
+    "actualUsageCount": 9,
     "estimatedUsageCount": 0,
-    "errorDistribution": [
-      {
-        "code": "OUTPUT_INVALID",
-        "count": 2
-      }
-    ]
+    "errorDistribution": []
   },
   "results": [
     {
@@ -43,15 +38,15 @@
         "travelers": 2,
         "simulateFailure": "none"
       },
-      "taskId": "bench_mxvf4kve_1",
+      "taskId": "bench_mxvfw7io_1",
       "model": "deepseek-chat",
       "status": 200,
       "ok": true,
-      "latencyMs": 11005,
+      "latencyMs": 7422,
       "usage": {
-        "promptTokens": 1042,
-        "completionTokens": 1883,
-        "totalTokens": 2925,
+        "promptTokens": 1409,
+        "completionTokens": 2186,
+        "totalTokens": 3595,
         "estimated": false
       },
       "usageEstimated": false,
@@ -91,15 +86,15 @@
         "travelers": 2,
         "simulateFailure": "none"
       },
-      "taskId": "bench_mxvf4tzk_2",
+      "taskId": "bench_mxvfwdvc_2",
       "model": "deepseek-chat",
       "status": 200,
       "ok": true,
-      "latencyMs": 6505,
+      "latencyMs": 7275,
       "usage": {
-        "promptTokens": 1036,
-        "completionTokens": 2319,
-        "totalTokens": 3355,
+        "promptTokens": 1401,
+        "completionTokens": 2479,
+        "totalTokens": 3880,
         "estimated": false
       },
       "usageEstimated": false,
@@ -117,7 +112,7 @@
       },
       "error": null,
       "plan": {
-        "title": "西安3天历史文化双人行程",
+        "title": "西安3日历史文化行程",
         "days": 3,
         "dayBudgetSum": 6000,
         "sliceSum": 6000
@@ -140,15 +135,15 @@
         "travelers": 2,
         "simulateFailure": "none"
       },
-      "taskId": "bench_mxvf4zmi_3",
+      "taskId": "bench_mxvfwk41_3",
       "model": "deepseek-chat",
       "status": 200,
       "ok": true,
-      "latencyMs": 7169,
+      "latencyMs": 12686,
       "usage": {
-        "promptTokens": 1042,
-        "completionTokens": 2454,
-        "totalTokens": 3496,
+        "promptTokens": 1407,
+        "completionTokens": 2197,
+        "totalTokens": 3604,
         "estimated": false
       },
       "usageEstimated": false,
@@ -166,7 +161,7 @@
       },
       "error": null,
       "plan": {
-        "title": "厦门3天美食与自然风光深度行程",
+        "title": "厦门3天美食自然风光深度游",
         "days": 3,
         "dayBudgetSum": 8500,
         "sliceSum": 8500
@@ -189,21 +184,37 @@
         "travelers": 2,
         "simulateFailure": "none"
       },
-      "taskId": "bench_mxvf55s6_4",
+      "taskId": "bench_mxvfwuis_4",
       "model": "deepseek-chat",
-      "status": 502,
-      "ok": false,
-      "latencyMs": 9078,
-      "usage": null,
+      "status": 200,
+      "ok": true,
+      "latencyMs": 11176,
+      "usage": {
+        "promptTokens": 1410,
+        "completionTokens": 3663,
+        "totalTokens": 5073,
+        "estimated": false
+      },
       "usageEstimated": false,
       "retriedForRateLimit": false,
-      "checks": null,
-      "error": {
-        "code": "OUTPUT_INVALID",
-        "message": "模型输出未通过校验",
-        "detail": "第 2 天 景点过多：3 个，relaxed 节奏上限 2 个；第 3 天 景点过多：3 个，relaxed 节奏上限 2 个；第 4 天 景点过多：3 个，relaxed 节奏上限 2 个"
+      "checks": {
+        "daysOk": true,
+        "datesOk": true,
+        "budgetOk": true,
+        "slicesOk": true,
+        "dayBudgetSum": 7000,
+        "sliceSum": 7000,
+        "duplicateAttractions": 0,
+        "unexpectedDestination": false,
+        "valid": true
       },
-      "plan": null
+      "error": null,
+      "plan": {
+        "title": "大理5日慢游摄影行程",
+        "days": 5,
+        "dayBudgetSum": 7000,
+        "sliceSum": 7000
+      }
     },
     {
       "index": 5,
@@ -222,15 +233,15 @@
         "travelers": 2,
         "simulateFailure": "none"
       },
-      "taskId": "bench_mxvf5dev_5",
+      "taskId": "bench_mxvfx3ro_5",
       "model": "deepseek-chat",
       "status": 200,
       "ok": true,
-      "latencyMs": 10231,
+      "latencyMs": 11292,
       "usage": {
-        "promptTokens": 1040,
-        "completionTokens": 3781,
-        "totalTokens": 4821,
+        "promptTokens": 1405,
+        "completionTokens": 3837,
+        "totalTokens": 5242,
         "estimated": false
       },
       "usageEstimated": false,
@@ -271,15 +282,15 @@
         "travelers": 2,
         "simulateFailure": "none"
       },
-      "taskId": "bench_mxvf5lxf_6",
+      "taskId": "bench_mxvfxd3r_6",
       "model": "deepseek-chat",
       "status": 200,
       "ok": true,
-      "latencyMs": 10525,
+      "latencyMs": 11668,
       "usage": {
-        "promptTokens": 1042,
-        "completionTokens": 3599,
-        "totalTokens": 4641,
+        "promptTokens": 1407,
+        "completionTokens": 3947,
+        "totalTokens": 5354,
         "estimated": false
       },
       "usageEstimated": false,
@@ -321,15 +332,15 @@
         "travelers": 2,
         "simulateFailure": "none"
       },
-      "taskId": "bench_mxvf5uoe_7",
+      "taskId": "bench_mxvfxmqg_7",
       "model": "deepseek-chat",
       "status": 200,
       "ok": true,
-      "latencyMs": 13975,
+      "latencyMs": 12373,
       "usage": {
-        "promptTokens": 1045,
-        "completionTokens": 5282,
-        "totalTokens": 6327,
+        "promptTokens": 1410,
+        "completionTokens": 4827,
+        "totalTokens": 6237,
         "estimated": false
       },
       "usageEstimated": false,
@@ -339,7 +350,7 @@
         "datesOk": true,
         "budgetOk": true,
         "slicesOk": true,
-        "dayBudgetSum": 11000,
+        "dayBudgetSum": 10000,
         "sliceSum": 11000,
         "duplicateAttractions": 0,
         "unexpectedDestination": false,
@@ -347,9 +358,9 @@
       },
       "error": null,
       "plan": {
-        "title": "成都7日美食历史文化自然之旅",
+        "title": "成都7日美食历史文化自然风光之旅",
         "days": 7,
-        "dayBudgetSum": 11000,
+        "dayBudgetSum": 10000,
         "sliceSum": 11000
       }
     },
@@ -370,15 +381,15 @@
         "travelers": 2,
         "simulateFailure": "none"
       },
-      "taskId": "bench_mxvf6639_8",
+      "taskId": "bench_mxvfxwwf_8",
       "model": "deepseek-chat",
       "status": 200,
       "ok": true,
-      "latencyMs": 16215,
+      "latencyMs": 30844,
       "usage": {
-        "promptTokens": 1041,
-        "completionTokens": 5530,
-        "totalTokens": 6571,
+        "promptTokens": 1406,
+        "completionTokens": 5645,
+        "totalTokens": 7051,
         "estimated": false
       },
       "usageEstimated": false,
@@ -388,7 +399,7 @@
         "datesOk": true,
         "budgetOk": true,
         "slicesOk": true,
-        "dayBudgetSum": 15000,
+        "dayBudgetSum": 14000,
         "sliceSum": 15000,
         "duplicateAttractions": 0,
         "unexpectedDestination": false,
@@ -396,9 +407,9 @@
       },
       "error": null,
       "plan": {
-        "title": "广州7天美食历史文化深度游",
+        "title": "广州7天深度美食历史文化之旅",
         "days": 7,
-        "dayBudgetSum": 15000,
+        "dayBudgetSum": 14000,
         "sliceSum": 15000
       }
     },
@@ -419,21 +430,37 @@
         "travelers": 2,
         "simulateFailure": "none"
       },
-      "taskId": "bench_mxvf6j7z_9",
+      "taskId": "bench_mxvfylbo_9",
       "model": "deepseek-chat",
-      "status": 502,
-      "ok": false,
-      "latencyMs": 12316,
-      "usage": null,
+      "status": 200,
+      "ok": true,
+      "latencyMs": 11747,
+      "usage": {
+        "promptTokens": 1409,
+        "completionTokens": 4101,
+        "totalTokens": 5510,
+        "estimated": false
+      },
       "usageEstimated": false,
       "retriedForRateLimit": false,
-      "checks": null,
-      "error": {
-        "code": "OUTPUT_INVALID",
-        "message": "模型输出未通过校验",
-        "detail": "第 2 天 景点过多：3 个，relaxed 节奏上限 2 个"
+      "checks": {
+        "daysOk": true,
+        "datesOk": true,
+        "budgetOk": true,
+        "slicesOk": true,
+        "dayBudgetSum": 18000,
+        "sliceSum": 20000,
+        "duplicateAttractions": 0,
+        "unexpectedDestination": false,
+        "valid": true
       },
-      "plan": null
+      "error": null,
+      "plan": {
+        "title": "北京7日历史文化摄影轻松游",
+        "days": 7,
+        "dayBudgetSum": 18000,
+        "sliceSum": 20000
+      }
     }
   ]
 }
