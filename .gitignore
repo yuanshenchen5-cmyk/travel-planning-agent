@@ -1,0 +1,18 @@
+node_modules
+.next
+out
+build
+.DS_Store
+*.pem
+npm-debug.log*
+.env*
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Vercel / Supabase CLI 本地文件
+.vercel
+supabase/.branches
+supabase/.temp
+
+# 本地上传的附件与工具缓存
+.trae/attachments

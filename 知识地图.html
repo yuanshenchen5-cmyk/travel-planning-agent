@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>智能旅游规划 Agent · 知识地图</title>
+<style>
+  :root{
+    --ink:#0d1424;
+    --ink-soft:#3d465c;
+    --muted:#6b7488;
+    --line:#e6e9f1;
+    --bg:#f5f6fb;
+    --card:#ffffff;
+    --used:#0f9d76;
+    --used-bg:#e6f7f0;
+    --part:#b06a00;
+    --part-bg:#fdf3e0;
+    --none:#76809a;
+    --none-bg:#f0f2f8;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  [hidden]{display:none !important;}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    color:#fff;
+    background:
+      radial-gradient(900px 420px at 10% -20%, rgba(99,102,241,.55), transparent 62%),
+      radial-gradient(760px 420px at 92% -10%, rgba(14,165,233,.32), transparent 60%),
+      linear-gradient(158deg,#0b1020 0%,#141a33 55%,#1c1550 100%);
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.055) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(ellipse at 50% 0%, #000 20%, transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 0%, #000 20%, transparent 78%);
+    pointer-events:none;
+  }
+  .hero-inner{position:relative;padding:66px 24px 54px;}
+  .eyebrow{
+    margin:0 0 16px;
+    font-size:11px;
+    letter-spacing:.26em;
+    text-transform:uppercase;
+    color:rgba(165,180,252,.9);
+  }
+  h1{
+    margin:0;
+    font-size:clamp(28px,4.4vw,50px);
+    line-height:1.16;
+    letter-spacing:-.02em;
+    font-weight:700;
+  }
+  h1 em{
+    font-style:normal;
+    background:linear-gradient(90deg,#a5b4fc,#67e8f9 55%,#c4b5fd);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .lede{
+    margin:20px 0 0;
+    max-width:720px;
+    font-size:15px;
+    line-height:1.8;
+    color:rgba(255,255,255,.72);
+  }
+  .lede b{color:#fff;font-weight:600;}
+
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+    margin-top:32px;
+    max-width:860px;
+  }
+  .stat{
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.06);
+    border-radius:16px;
+    padding:14px 16px 13px;
+    backdrop-filter:blur(6px);
+  }
+  .stat b{
+    display:block;
+    font-size:28px;
+    line-height:1.15;
+    letter-spacing:-.02em;
+    font-weight:650;
+  }
+  .stat span{display:block;margin-top:2px;font-size:12px;color:rgba(255,255,255,.58);}
+  .stat.s-used b{color:#5eead4;}
+  .stat.s-part b{color:#fcd34d;}
+  .stat.s-none b{color:#cbd5e1;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;}
+  .lg{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.05);
+    border-radius:999px;
+    padding:6px 14px 6px 10px;
+    font-size:12px;
+    color:rgba(255,255,255,.66);
+  }
+  .lg b{color:#fff;font-weight:600;font-size:12px;}
+  .lg i{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .lg i.u{background:#34d399;}
+  .lg i.p{background:#fbbf24;}
+  .lg i.n{background:#94a3b8;}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    position:sticky;
+    top:0;
+    z-index:40;
+    background:rgba(245,246,251,.88);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--line);
+  }
+  .toolbar-inner{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    padding-top:12px;
+    padding-bottom:12px;
+  }
+  .filters{display:flex;flex-wrap:wrap;gap:6px;}
+  .fbtn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border:1px solid #dfe3ee;
+    background:#fff;
+    color:var(--ink-soft);
+    border-radius:999px;
+    padding:7px 13px;
+    font-size:13px;
+    font-family:inherit;
+    cursor:pointer;
+    transition:background .18s,border-color .18s,color .18s,transform .18s;
+  }
+  .fbtn:hover{border-color:#c3cade;transform:translateY(-1px);}
+  .fbtn .num{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .fbtn.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .fbtn.active .num{color:rgba(255,255,255,.6);}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+  .dot.used{background:var(--used);}
+  .dot.part{background:#e0a437;}
+  .dot.none{background:#a8b0c4;}
+
+  .search{
+    position:relative;
+    display:flex;
+    align-items:center;
+    flex:1 1 220px;
+    max-width:340px;
+    margin-left:auto;
+  }
+  .search svg{position:absolute;left:11px;width:15px;height:15px;color:#98a1b6;pointer-events:none;}
+  .search input{
+    width:100%;
+    padding:8px 12px 8px 33px;
+    border:1px solid #dfe3ee;
+    border-radius:999px;
+    background:#fff;
+    font-size:13px;
+    font-family:inherit;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .18s,box-shadow .18s;
+  }
+  .search input::placeholder{color:#9aa3b8;}
+  .search input:focus{border-color:#a5b4fc;box-shadow:0 0 0 4px rgba(99,102,241,.12);}
+  .result{margin:0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
+
+  /* ---------- Domain nav ---------- */
+  .domnav{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:18px 0 2px;
+    scrollbar-width:none;
+  }
+  .domnav::-webkit-scrollbar{display:none;}
+  .domnav a{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    border:1px solid #e3e7f0;
+    background:#fff;
+    border-radius:999px;
+    padding:6px 12px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    text-decoration:none;
+    transition:border-color .18s,color .18s,transform .18s;
+  }
+  .domnav a:hover{border-color:#c3cade;color:var(--ink);transform:translateY(-1px);}
+  .domnav .n{font-size:10px;letter-spacing:.08em;color:var(--muted);font-variant-numeric:tabular-nums;}
+
+  /* ---------- Band ---------- */
+  .band{
+    margin:18px 0;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-top:3px solid var(--d);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 1px 2px rgba(16,24,40,.03),0 24px 48px -40px rgba(16,24,40,.35);
+    scroll-margin-top:76px;
+    animation:fadeUp .4s ease-out both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .band-head{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:20px 22px 16px;
+  }
+  .band-num{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:36px;
+    height:36px;
+    border-radius:11px;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;
+  }
+  .band-title h2{
+    margin:0;
+    font-size:18px;
+    line-height:1.35;
+    letter-spacing:-.01em;
+    font-weight:650;
+  }
+  .band-title p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.6;}
+  .band-meta{
+    margin-left:auto;
+    text-align:right;
+    flex:0 0 auto;
+    padding-top:2px;
+  }
+  .band-meta span{display:block;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .band-meta b{color:var(--ink-soft);font-weight:650;}
+  .meter{margin-top:6px;width:104px;height:4px;border-radius:99px;background:#eef0f7;overflow:hidden;margin-left:auto;}
+  .meter i{display:block;height:100%;border-radius:99px;}
+
+  .nodes{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(272px,1fr));
+    gap:12px;
+    padding:0 22px 20px;
+  }
+  .node{
+    position:relative;
+    border:1px solid #e9ecf4;
+    border-left:3px solid var(--sc);
+    border-radius:13px;
+    background:#fff;
+    padding:12px 14px 13px 15px;
+    transition:transform .18s,box-shadow .18s,border-color .18s;
+  }
+  .node:hover{
+    transform:translateY(-2px);
+    box-shadow:0 12px 26px -18px rgba(16,24,40,.4);
+    border-color:#d9dfec;
+  }
+  .node-top{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;}
+  .node h3{
+    margin:0;
+    font-size:14.5px;
+    line-height:1.45;
+    font-weight:650;
+    letter-spacing:-.005em;
+  }
+  .pill{
+    flex:0 0 auto;
+    margin-top:1px;
+    border-radius:999px;
+    padding:1px 8px;
+    font-size:10.5px;
+    line-height:1.7;
+    white-space:nowrap;
+    color:var(--sc);
+    background:var(--sb);
+    font-weight:500;
+  }
+  .explain{
+    margin:6px 0 10px;
+    font-size:13px;
+    line-height:1.72;
+    color:#5a6379;
+  }
+  .map{
+    margin:0;
+    font-size:12px;
+    line-height:1.65;
+    color:#414a60;
+    background:#f7f8fc;
+    border-radius:9px;
+    padding:7px 9px 8px;
+  }
+  .map span{
+    display:inline-block;
+    margin-right:6px;
+    font-size:10px;
+    letter-spacing:.06em;
+    color:#8b94a8;
+    border:1px solid #e0e4ef;
+    background:#fff;
+    border-radius:5px;
+    padding:0 5px;
+    line-height:1.6;
+    vertical-align:1px;
+  }
+
+  .empty{
+    margin:40px 0;
+    padding:44px 24px;
+    text-align:center;
+    background:#fff;
+    border:1px dashed #d8deea;
+    border-radius:18px;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .empty button{
+    margin-top:14px;
+    border:1px solid #d8deea;
+    background:#fff;
+    border-radius:999px;
+    padding:7px 16px;
+    font-size:13px;
+    font-family:inherit;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .empty button:hover{border-color:#b9c2d6;color:var(--ink);}
+
+  /* ---------- Sections ---------- */
+  .section{margin:46px 0 0;scroll-margin-top:76px;}
+  .section-head{margin-bottom:16px;}
+  .section-head p.kicker{
+    margin:0 0 6px;
+    font-size:11px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#7c86a0;
+  }
+  .section-head h2{margin:0;font-size:21px;letter-spacing:-.01em;font-weight:650;}
+  .section-head p.desc{margin:6px 0 0;font-size:13.5px;color:var(--muted);max-width:760px;}
+
+  .roadmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+  .step{
+    position:relative;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px 18px 16px;
+  }
+  .step.now{
+    border-color:#a5b4fc;
+    box-shadow:0 0 0 3px rgba(99,102,241,.1),0 20px 40px -32px rgba(79,70,229,.7);
+  }
+  .step .stage{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:10.5px;
+    letter-spacing:.08em;
+    color:#7c86a0;
+    text-transform:uppercase;
+  }
+  .step .here{
+    border-radius:999px;
+    background:#eef2ff;
+    color:#4f46e5;
+    padding:1px 7px;
+    font-size:10px;
+    letter-spacing:0;
+  }
+  .step h3{margin:8px 0 6px;font-size:15px;line-height:1.45;font-weight:650;}
+  .step p{margin:0;font-size:12.5px;line-height:1.7;color:#5a6379;}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;}
+  .tags span{
+    font-size:11px;
+    color:#5b6478;
+    background:#f4f6fb;
+    border:1px solid #e8ebf3;
+    border-radius:6px;
+    padding:1px 6px;
+    line-height:1.7;
+  }
+  .step.now .tags span{background:#f2f3ff;border-color:#dcdffe;color:#4338ca;}
+
+  .guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+  .gcard{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+  }
+  .gcard .mark{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:26px;
+    height:26px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  .gcard h3{margin:0 0 6px;font-size:14.5px;font-weight:650;}
+  .gcard p{margin:0;font-size:12.8px;line-height:1.75;color:#5a6379;}
+  .m-used{background:var(--used-bg);color:var(--used);}
+  .m-part{background:var(--part-bg);color:var(--part);}
+  .m-none{background:var(--none-bg);color:var(--none);}
+
+  footer{
+    margin-top:44px;
+    border-top:1px solid var(--line);
+    padding:24px 0 46px;
+    font-size:12px;
+    line-height:1.8;
+    color:#8b94a8;
+  }
+  footer a{color:#4f46e5;text-decoration:none;}
+  footer a:hover{text-decoration:underline;}
+
+  @media (max-width:900px){
+    .roadmap{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .guide{grid-template-columns:1fr;}
+  }
+  @media (max-width:680px){
+    .hero-inner{padding:44px 20px 38px;}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px;}
+    .lede{font-size:14px;}
+    .wrap{padding:0 16px;}
+    .toolbar-inner{padding-top:10px;padding-bottom:10px;}
+    .search{max-width:none;order:3;flex-basis:100%;margin-left:0;}
+    .result{order:4;flex-basis:100%;}
+    .band-head{flex-wrap:wrap;padding:16px 16px 12px;gap:10px;}
+    .band-meta{margin-left:0;text-align:left;width:100%;display:flex;align-items:center;gap:8px;padding-top:0;}
+    .band-meta .meter{margin-left:0;width:80px;}
+    .nodes{grid-template-columns:1fr;padding:0 16px 16px;}
+    .roadmap{grid-template-columns:1fr;}
+    .legend{gap:6px;}
+    .lg{font-size:11px;padding:5px 10px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <p class="eyebrow">Knowledge Map · 项目制学习</p>
+    <h1>做「智能旅游规划 Agent」<br />需要点亮哪些<em>知识</em></h1>
+    <p class="lede">
+      7 个知识域、<b id="totalInline">56</b> 个知识节点。每个节点都配了一句大白话解释，
+      并标出它在你本地项目 <b>e:\智能旅游规划agent</b> 里的真实状态：已经用上的、只做了一半的、还完全没碰的。
+    </p>
+    <div class="stats">
+      <div class="stat"><b id="statTotal">56</b><span>知识节点</span></div>
+      <div class="stat s-used"><b id="statUsed">19</b><span>已用到</span></div>
+      <div class="stat s-part"><b id="statPart">9</b><span>部分用到</span></div>
+      <div class="stat s-none"><b id="statNone">28</b><span>尚未用到</span></div>
+    </div>
+    <div class="legend">
+      <div class="lg"><i class="u"></i><b>已用到</b>代码里能找到对应实现</div>
+      <div class="lg"><i class="p"></i><b>部分用到</b>有雏形，但只是演示版本</div>
+      <div class="lg"><i class="n"></i><b>未用到</b>项目里还没有，属于待补能力</div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap toolbar-inner">
+    <div class="filters" id="filters">
+      <button class="fbtn active" data-filter="all" aria-pressed="true">全部 <span class="num" data-count="all"></span></button>
+      <button class="fbtn" data-filter="used" aria-pressed="false"><i class="dot used"></i>已用到 <span class="num" data-count="used"></span></button>
+      <button class="fbtn" data-filter="part" aria-pressed="false"><i class="dot part"></i>部分用到 <span class="num" data-count="part"></span></button>
+      <button class="fbtn" data-filter="none" aria-pressed="false"><i class="dot none"></i>未用到 <span class="num" data-count="none"></span></button>
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6" />
+        <path d="M13.2 13.2 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <input id="q" type="search" placeholder="搜知识点，比如 Supabase、表单、部署" autocomplete="off" />
+    </label>
+    <p class="result" id="result">显示 56 / 56 个节点</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <nav class="domnav" id="domnav" aria-label="知识域跳转"></nav>
+  <main id="bands"></main>
+  <div class="empty" id="empty" hidden>
+    没有匹配的知识点，换个关键词试试。
+    <br />
+    <button type="button" id="resetBtn">清除筛选</button>
+  </div>
+
+  <section class="section" id="roadmap">
+    <div class="section-head">
+      <p class="kicker">Roadmap</p>
+      <h2>下一步按这个顺序补</h2>
+      <p class="desc">不用一次学完。每次只加一层，每加一层都能在页面上立刻看到变化——这是项目制学习最不容易半途而废的节奏。</p>
+    </div>
+    <div class="roadmap">
+      <div class="step now">
+        <span class="stage">阶段 01 <span class="here">你在这里</span></span>
+        <h3>界面原型（已完成）</h3>
+        <p>Next.js + TypeScript + Tailwind 搭出 5 个页面，规划页左表单右预览，数据全部来自本地 mock。</p>
+        <div class="tags"><span>App Router</span><span>组件化</span><span>响应式</span><span>状态管理</span></div>
+      </div>
+      <div class="step">
+        <span class="stage">阶段 02</span>
+        <h3>换成真实数据</h3>
+        <p>用 Supabase 建 trips / days / items 表，加登录，把 mock-data.ts 换成 Route Handlers 提供的接口。</p>
+        <div class="tags"><span>Supabase</span><span>SQL</span><span>Auth</span><span>REST</span></div>
+      </div>
+      <div class="step">
+        <span class="stage">阶段 03</span>
+        <h3>接入 Agent</h3>
+        <p>写 prompt 和 JSON Schema，用 /api/plan 调模型，前端改成流式渲染，并处理失败重试。</p>
+        <div class="tags"><span>LLM API</span><span>Prompt</span><span>结构化输出</span><span>Streaming</span></div>
+      </div>
+      <div class="step">
+        <span class="stage">阶段 04</span>
+        <h3>上线与运营</h3>
+        <p>部署到公网，接日志与错误监控，记录每次生成的耗时、成功率与 token 花费。</p>
+        <div class="tags"><span>部署</span><span>日志</span><span>监控</span><span>成本控制</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="guide">
+    <div class="section-head">
+      <p class="kicker">How to use</p>
+      <h2>这张图怎么用</h2>
+    </div>
+    <div class="guide">
+      <div class="gcard">
+        <span class="mark m-used">✓</span>
+        <h3>绿色 = 你已经在用</h3>
+        <p>挑 2–3 个节点，点开对应文件真读一遍。自己项目里的代码，比任何教程都容易看懂。</p>
+      </div>
+      <div class="gcard">
+        <span class="mark m-part">~</span>
+        <h3>黄色 = 半成品，性价比最高</h3>
+        <p>先补「API 路由 + 数据建模 + 真实加载/失败状态」，这是从 demo 变成作品最快的一段路。</p>
+      </div>
+      <div class="gcard">
+        <span class="mark m-none">○</span>
+        <h3>灰色 = 先别急着全学</h3>
+        <p>按上面的路线图一次只碰一层。全学会再做，通常就永远做不完了。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    状态标注基于对 <b>e:\智能旅游规划agent</b> 的实际扫描：Next.js 15.5.31 · React 19.1 · TypeScript 5.7 · Tailwind 3.4，
+    5 个页面（首页 / 规划 / 行程详情 / 行程库 / 管理后台）+ 8 个组件 + 1 份约 32KB 本地假数据；
+    未接数据库、未接认证、未调用大模型。<br />
+    产品需求参考 <a href="https://github.com/datawhalechina/easy-vibe/blob/main/docs/zh-cn/stage-2/assignments/travel-planning-agent-platform/PRD.md" target="_blank" rel="noopener">easy-vibe PRD</a>。
+  </footer>
+</div>
+
+<script>
+  var STATUS = {
+    used: { label: '已用到', color: '#0f9d76', bg: '#e6f7f0' },
+    part: { label: '部分用到', color: '#b06a00', bg: '#fdf3e0' },
+    none: { label: '未用到', color: '#76809a', bg: '#f0f2f8' }
+  };
+
+  var domains = [
+    {
+      id: 'frontend', num: '01', name: '前端界面与组件', color: '#6366f1',
+      desc: '用户看得见、点得到的一切：页面长什么样、点了之后有没有反应。',
+      nodes: [
+        { name: 'HTML / CSS 基础', status: 'used', explain: '网页的骨架和皮肤：哪里放标题、什么颜色、多宽、多圆。', map: 'globals.css 里定义页面底色、字体和 .card / .btn 等基础样式。' },
+        { name: 'Tailwind CSS', status: 'used', explain: '不用另写 CSS 文件，直接在标签上堆类名就能出样式。', map: 'tailwind.config.ts 自定义 ink / brand 色板，五个页面全靠它排版。' },
+        { name: 'React 组件化', status: 'used', explain: '把界面拆成一块块可复用的小积木，改一处、到处生效。', map: 'src/components 下 8 个组件，例如 trip-card 行程卡、day-timeline 每日时间线。' },
+        { name: 'React 状态 useState', status: 'used', explain: '记住用户刚填了什么、点到了哪一步，界面才会跟着变。', map: 'planner-workspace.tsx 用 useState 管理 8 个表单字段和生成进度。' },
+        { name: '副作用与派生数据', status: 'used', explain: '处理「等一会儿再做」和「根据已有数据现算」这两类事。', map: 'useEffect + setTimeout 模拟生成进度；useMemo 让预览预算随输入等比缩放。' },
+        { name: 'TypeScript 类型', status: 'used', explain: '提前规定数据长什么样，字段名写错当场报错。', map: 'src/lib/types.ts 定义了 Trip → ItineraryDay → ItineraryItem 三层结构。' },
+        { name: '响应式布局', status: 'part', explain: '同一套代码，在手机小屏和电脑大屏上都能正常看。', map: '规划页用 lg:grid-cols-[420px_1fr] 做左右分栏，其余页面只是简单上下堆叠。' },
+        { name: '表单校验', status: 'part', explain: '拦住填错的内容，并明确告诉用户该怎么改。', map: '手写了「目的地必填」「只支持 3–7 天」两条规则，没接 zod 之类的校验库。' },
+        { name: '无障碍与国际化', status: 'none', explain: '让键盘和读屏软件用户也能用，以及多语言切换。', map: '只写了 lang="zh-CN"，没有键盘焦点管理和多语言方案。' }
+      ]
+    },
+    {
+      id: 'framework', num: '02', name: '应用框架与路由', color: '#0ea5e9',
+      desc: 'Next.js 负责的事：网址怎么对应页面、哪些代码在服务器跑、数据从哪里来。',
+      nodes: [
+        { name: 'Next.js App Router', status: 'used', explain: '用文件夹当网址：建一个文件夹，就自动多一个页面。', map: 'src/app 下 5 个路由：/、/planner、/trips/[id]、/history、/admin。' },
+        { name: '共享布局 Layout', status: 'used', explain: '全站一样的头部、字体、SEO 信息，只写一次。', map: 'app/layout.tsx 统一挂 SiteHeader 和站点标题、描述。' },
+        { name: '服务端组件 / 客户端组件', status: 'used', explain: '默认在服务器把页面拼好再发出去，需要点击交互的才单独标出来。', map: '页面大多是服务端组件；site-header、planner-workspace 标了 "use client"。' },
+        { name: '动态路由', status: 'used', explain: '一个模板文件，套不同数据就能生成无数个详情页。', map: 'trips/[id]/page.tsx 按行程 id 生成每一份计划的详情页。' },
+        { name: '静态生成', status: 'used', explain: '构建时就把固定页面提前生成好，用户打开更快。', map: '详情页用 generateStaticParams 按 mock 行程列表把页面全预生成了。' },
+        { name: '页面元信息 metadata', status: 'used', explain: '给每个页面设浏览器标签标题和搜索结果里的摘要。', map: '每个 page.tsx 都导出了 metadata，例如「规划工作台 · 旅绘 AI」。' },
+        { name: '读取 URL 参数', status: 'part', explain: '页面怎么拿到地址栏里 ?from=xxx 这类信息。', map: '规划页 await searchParams 取 ?from=，但拿到的仍是本地假数据。' },
+        { name: 'API 路由 Route Handlers', status: 'none', explain: '前端要调的后端接口，可以直接写在同一个项目里。', map: '没有 src/app/api 目录；导出、提交反馈按钮只弹占位提示。' },
+        { name: '中间件与路由保护', status: 'none', explain: '在请求进入页面前统一拦一道，比如没登录就跳走。', map: '没有 middleware.ts，后台页现在谁都能直接打开。' }
+      ]
+    },
+    {
+      id: 'data', num: '03', name: '数据与后端', color: '#0d9488',
+      desc: '数据存哪儿、怎么取、谁能看：这是从「演示」走向「能用」的关键一层。',
+      nodes: [
+        { name: 'Node.js 运行时', status: 'part', explain: '让 JavaScript 能离开浏览器，在服务器上跑起来。', map: '开发服务器靠 Node 跑在 3100 端口，但项目里没写自己的服务端逻辑。' },
+        { name: 'REST 接口设计', status: 'none', explain: '前后端约定好的「点单菜单」：要什么数据、请求哪个地址。', map: '现在直接 import 假数据；按 PRD 规划，后面会有 /api/trips、/api/plans 一类接口。' },
+        { name: '数据库 Postgres / Supabase', status: 'none', explain: '把用户和行程真正存下来，刷新页面、换台设备都还在。', map: '所有数据写死在 src/lib/mock-data.ts（约 32KB），刷新即回到初始状态。' },
+        { name: '数据建模与表结构', status: 'part', explain: '把一份行程拆成表、字段和表之间的关系。', map: 'types.ts 已经把 Trip / 天 / 单个活动 的层级想清楚了，只是还没落成数据库表。' },
+        { name: '身份认证 Auth', status: 'none', explain: '确认「你是谁」，让每个人只看得到自己的行程。', map: '没有登录注册，行程库对所有访问者展示同一批数据。' },
+        { name: '文件存储与导出', status: 'none', explain: '把行程导成 PDF 或图片，以及存放用户上传的素材。', map: '导出按钮只弹一句「已加入导出队列（占位，未接真实接口）」。' },
+        { name: '接口错误处理与重试', status: 'none', explain: '请求失败时给用户明确提示，并自动再试一次。', map: '只有表单层的文字报错；没有网络请求，也就没有失败重试逻辑。' }
+      ]
+    },
+    {
+      id: 'ai', num: '04', name: 'AI 与 Agent 能力', color: '#8b5cf6',
+      desc: '这个项目的灵魂：让模型真的读懂需求、排出可执行的行程，而不是播放假进度。',
+      nodes: [
+        { name: '大模型 API 调用', status: 'none', explain: '把用户的一句话需求发给模型，换回一份行程方案。', map: '项目里没有任何模型调用；规划页顶部「模型服务正常 · 平均 42s 返回」是写死的装饰。' },
+        { name: 'Prompt 设计', status: 'none', explain: '写给模型的「任务说明书」，直接决定输出好不好用。', map: '还没有 prompt 文件；在 PRD 里它是核心交付物之一。' },
+        { name: '结构化输出 JSON / Tool Calling', status: 'none', explain: '要求模型按固定格式返回，程序才能直接渲染成卡片。', map: '现在直接返回写死的 Trip 对象，等于跳过了这一步。' },
+        { name: 'Agent 工作流编排', status: 'part', explain: '把大任务拆成几步，一步步调用、检查、再往下走。', map: '界面上有「解析需求→检索 POI→排日程→拆预算」4 步进度，但只是 setTimeout 动画。' },
+        { name: 'RAG / 向量检索', status: 'none', explain: '先去资料库里找相关内容，再让模型基于资料回答，减少瞎编。', map: '没有 embedding、没有向量库，也没有目的地知识库。' },
+        { name: '外部工具调用', status: 'none', explain: '让 Agent 真的去查地图、天气、机票，而不是凭空编。', map: '行程里的航班、天气、门票价格都是写死的文本。' },
+        { name: '流式输出 Streaming', status: 'none', explain: '边生成边显示，用户不用干等几十秒才看到东西。', map: '结果是整块假数据一次性出现，没有逐字或逐段返回。' },
+        { name: '成本与限流控制', status: 'none', explain: '控制每次调用花多少 token、多长时间能调一次。', map: '还没接模型，自然也没有额度、缓存和限流设计。' }
+      ]
+    },
+    {
+      id: 'product', num: '05', name: '产品与交互设计', color: '#db2777',
+      desc: '决定「做什么、给谁做、怎么让人用得下去」，比写代码更靠前的功夫。',
+      nodes: [
+        { name: '需求分析与 PRD', status: 'used', explain: '先写清楚给谁、解决什么问题、做到什么程度，再动手写代码。', map: '五个页面和主要流程都对照 PRD 的页面清单搭了出来。' },
+        { name: '用户流程设计', status: 'used', explain: '用户从进站到完成目标，每一步该怎么走。', map: '首页「开始规划」→ 规划页生成 → 行程详情 → 行程库，导航和按钮已经打通。' },
+        { name: '信息架构', status: 'used', explain: '内容怎么分页、每页放什么，用户才不会迷路。', map: '首页讲价值、规划页做任务、行程库做管理、后台做运营，各司其职。' },
+        { name: '视觉规范', status: 'used', explain: '统一颜色、圆角、间距，界面才像同一个人做的。', map: 'brand / ink 色板 + card、btn、field 等组件类，全站复用。' },
+        { name: '加载 / 空 / 失败状态', status: 'part', explain: '等待时显示什么、没数据时说什么、出错时怎么办。', map: '生成中有进度条和步骤文案；空列表和真实失败重试还没做。' },
+        { name: '文案与可访问性', status: 'part', explain: '按钮写清楚做什么，报错写清楚怎么改。', map: '文案口语化、报错具体；还缺键盘操作细节和读屏标签。' },
+        { name: '数据指标与埋点', status: 'none', explain: '用真实数据判断功能有没有人用、大家卡在哪一步。', map: '后台的成功率、平均耗时、KPI 卡片全是手写数字。' }
+      ]
+    },
+    {
+      id: 'engineering', num: '06', name: '工程化与协作', color: '#f97316',
+      desc: '一个人也要有工程习惯：版本、规范、测试，决定项目能活多久。',
+      nodes: [
+        { name: '包管理与依赖', status: 'used', explain: '用一份清单记录项目装了哪些库，别人也能一键装好。', map: 'package.json + package-lock.json 锁定了 next / react / tailwind 的版本。' },
+        { name: 'npm 脚本', status: 'used', explain: '把常用命令起个名字，敲一下就能跑。', map: 'npm run dev 起开发服务器（0.0.0.0:3100），build / start 用于打包和上线。' },
+        { name: 'TypeScript 编译检查', status: 'used', explain: '打包时顺手检查类型，把错误挡在上线之前。', map: 'tsconfig.json 开启严格模式，next build 时会做类型检查。' },
+        { name: 'Git 版本管理', status: 'none', explain: '给每次改动拍快照，改坏了能退回去、看差异。', map: '目录里只有 .gitignore，没有 .git，改动没有历史记录。' },
+        { name: '代码规范 ESLint / Prettier', status: 'none', explain: '自动统一代码风格，并提前发现常见坑。', map: '依赖里没有 eslint 或 prettier，也没有对应配置文件。' },
+        { name: '环境变量', status: 'none', explain: '密钥不写进代码，放进 .env 单独管理。', map: '还没有 .env.local；接 Supabase 和模型 Key 时必须补上。' },
+        { name: '自动化测试', status: 'none', explain: '用脚本反复验证，改 A 不会悄悄弄坏 B。', map: '没有测试框架和用例，全靠手动点页面。' },
+        { name: 'CI/CD 流水线', status: 'none', explain: '每次提交自动检查、自动部署，不用手动传文件。', map: '没有任何 workflow 配置。' }
+      ]
+    },
+    {
+      id: 'ops', num: '07', name: '部署、可观测与运维', color: '#475569',
+      desc: '上线只是开始：别人能不能打开、出问题能不能查到，靠这一层。',
+      nodes: [
+        { name: '生产构建', status: 'part', explain: '把源码打包成能上线的产物，而不是一直跑开发模式。', map: '有 next build / next start 脚本，但实际只跑过 dev。' },
+        { name: '托管部署', status: 'none', explain: '把网站放到公网，别人点开链接就能访问。', map: '目前只在本机 localhost:3100 打开。' },
+        { name: '域名与 HTTPS', status: 'none', explain: '给网站一个正式地址，并加上安全证书。', map: '没有域名，也没有证书配置。' },
+        { name: '日志', status: 'none', explain: '出问题时能回看当时到底发生了什么。', map: '代码里没有日志输出，界面上只有静态提示。' },
+        { name: '错误监控', status: 'none', explain: '用户那边崩了自动上报，不用等他截图告诉你。', map: '没接 Sentry 之类的监控，前端报错无人知晓。' },
+        { name: '性能指标 Core Web Vitals', status: 'none', explain: '首屏多快、点击多顺，直接影响用户留不留。', map: '没做过测量；目前全是静态假数据，天然很快。' },
+        { name: '用量与成本监控', status: 'none', explain: '每天调了多少次模型、花了多少钱，一目了然。', map: '后台的「平均耗时 / 成功率」是写死的展示数据。' },
+        { name: '数据备份与安全', status: 'none', explain: '数据丢了能恢复，用户隐私不外泄。', map: '还没有数据库，也没有备份与权限策略。' }
+      ]
+    }
+  ];
+
+  var allNodes = [];
+  domains.forEach(function (d) {
+    d.nodes.forEach(function (n) { allNodes.push(n); });
+  });
+  var total = allNodes.length;
+
+  function countBy(status) {
+    return allNodes.filter(function (n) { return n.status === status; }).length;
+  }
+  var counts = { all: total, used: countBy('used'), part: countBy('part'), none: countBy('none') };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  // 顶部统计
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statUsed').textContent = counts.used;
+  document.getElementById('statPart').textContent = counts.part;
+  document.getElementById('statNone').textContent = counts.none;
+  document.getElementById('totalInline').textContent = total;
+
+  // 筛选按钮计数
+  document.querySelectorAll('[data-count]').forEach(function (el) {
+    el.textContent = counts[el.getAttribute('data-count')];
+  });
+
+  // 域内跳转
+  document.getElementById('domnav').innerHTML = domains.map(function (d) {
+    var used = d.nodes.filter(function (n) { return n.status === 'used'; }).length;
+    return '<a href="#' + d.id + '"><span class="n">' + d.num + '</span>' +
+      esc(d.name) + '<span class="n">' + used + '/' + d.nodes.length + '</span></a>';
+  }).join('');
+
+  function nodeHtml(n) {
+    var s = STATUS[n.status];
+    var text = (n.name + ' ' + n.explain + ' ' + n.map).toLowerCase();
+    return '<article class="node" data-status="' + n.status + '" data-text="' + esc(text) + '"' +
+      ' style="--sc:' + s.color + ';--sb:' + s.bg + '">' +
+      '<div class="node-top"><h3>' + esc(n.name) + '</h3>' +
+      '<span class="pill">' + s.label + '</span></div>' +
+      '<p class="explain">' + esc(n.explain) + '</p>' +
+      '<p class="map"><span>对应</span>' + esc(n.map) + '</p>' +
+      '</article>';
+  }
+
+  document.getElementById('bands').innerHTML = domains.map(function (d) {
+    var used = d.nodes.filter(function (n) { return n.status === 'used'; }).length;
+    var pct = Math.round((used / d.nodes.length) * 100);
+    return '<section class="band" id="' + d.id + '" style="--d:' + d.color + '">' +
+      '<div class="band-head">' +
+        '<span class="band-num" style="background:' + d.color + '1a;color:' + d.color + '">' + d.num + '</span>' +
+        '<div class="band-title"><h2>' + esc(d.name) + '</h2><p>' + esc(d.desc) + '</p></div>' +
+        '<div class="band-meta"><span><b>' + used + '</b> / ' + d.nodes.length + ' 已用到</span>' +
+        '<div class="meter"><i style="width:' + pct + '%;background:' + d.color + '"></i></div></div>' +
+      '</div>' +
+      '<div class="nodes">' + d.nodes.map(nodeHtml).join('') + '</div>' +
+      '</section>';
+  }).join('');
+
+  var active = 'all';
+  var keyword = '';
+  var resultEl = document.getElementById('result');
+  var emptyEl = document.getElementById('empty');
+
+  function applyFilter() {
+    var shown = 0;
+    document.querySelectorAll('.band').forEach(function (band) {
+      var visible = 0;
+      band.querySelectorAll('.node').forEach(function (node) {
+        var matchStatus = active === 'all' || node.getAttribute('data-status') === active;
+        var matchKeyword = !keyword || node.getAttribute('data-text').indexOf(keyword) !== -1;
+        var show = matchStatus && matchKeyword;
+        node.hidden = !show;
+        if (show) visible++;
+      });
+      band.hidden = visible === 0;
+      shown += visible;
+    });
+    resultEl.textContent = '显示 ' + shown + ' / ' + total + ' 个节点';
+    emptyEl.hidden = shown !== 0;
+  }
+
+  document.getElementById('filters').addEventListener('click', function (event) {
+    var btn = event.target.closest('.fbtn');
+    if (!btn) return;
+    active = btn.getAttribute('data-filter');
+    this.querySelectorAll('.fbtn').forEach(function (b) {
+      var on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    applyFilter();
+  });
+
+  document.getElementById('q').addEventListener('input', function (event) {
+    keyword = event.target.value.trim().toLowerCase();
+    applyFilter();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    keyword = '';
+    document.getElementById('q').value = '';
+    active = 'all';
+    document.querySelectorAll('.fbtn').forEach(function (b) {
+      var on = b.getAttribute('data-filter') === 'all';
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    applyFilter();
+  });
+
+  applyFilter();
+</script>
+</body>
+</html>
