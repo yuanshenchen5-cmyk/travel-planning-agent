@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuestEntryButton } from "@/components/guest-entry";
 import { SiteFooter } from "@/components/site-footer";
 import { TripCard } from "@/components/trip-card";
 import { trips } from "@/lib/mock-data";
@@ -115,22 +116,17 @@ export default function HomePage() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/planner" className="btn-primary">
-                  免费生成第一份行程
-                  <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden>
-                    <path
-                      d="M4 10h11m0 0-4-4m4 4-4 4"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </Link>
+                <GuestEntryButton
+                  className="btn-primary"
+                  label="免注册直接体验"
+                />
                 <Link href={`/trips/${demo.id}`} className="btn-ghost">
                   查看示例行程
                 </Link>
               </div>
+              <p className="mt-3 text-[11px] text-ink-muted">
+                无需注册，自动创建游客身份；注册后行程可长期保留。
+              </p>
 
               <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
                 {stats.map((stat) => (

@@ -47,7 +47,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (pathname === "/login" && user) {
+  if (pathname === "/login" && user && !user.is_anonymous) {
     const redirectUrl = request.nextUrl.clone();
     const next = request.nextUrl.searchParams.get("next");
     redirectUrl.pathname = next?.startsWith("/") ? next : "/history";

@@ -38,6 +38,8 @@ async function loadTrips(): Promise<{ trips: Trip[]; source: "db" | "local" }> {
 
 export default async function HistoryPage() {
   const { trips, source } = await loadTrips();
+  const user = await getServerUser();
+  const isAnonymous = Boolean(user?.is_anonymous);
   const savedCount = trips.filter((trip) => trip.status !== "draft").length;
   const exportedCount = trips.filter((trip) => trip.status === "exported").length;
   const totalDays = trips.reduce((sum, trip) => sum + trip.days.length, 0);
@@ -71,9 +73,26 @@ export default async function HistoryPage() {
                   }`}
                 />
                 {source === "db"
-                  ? "数据来自 Supabase · 当前账号专属"
+                  ? isAnonymous
+                    ? "游客模式 · 数据保存在当前临时身份"
+                    : "数据来自 Supabase · 当前账号专属"
                   : "本地演示数据 · 未登录或未配置 Supabase"}
               </p>
+
+              {isAnonymous && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-4 py-3">
+                  <p className="text-[11px] leading-relaxed text-sky-800">
+                    当前是游客身份。注销、清理浏览器或更换设备后将无法找回这些行程；
+                    注册账号后，当前行程会保留，之后新建的行程也会长期保存。
+                  </p>
+                  <Link
+                    href="/login?next=/history"
+                    className="shrink-0 rounded-full bg-sky-600 px-3.5 py-1.5 text-[11px] font-medium text-white transition hover:bg-sky-700"
+                  >
+                    注册账号保留行程
+                  </Link>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-3">

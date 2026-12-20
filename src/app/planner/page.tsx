@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GuestModeBar } from "@/components/guest-mode-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { PlannerWorkspace } from "@/components/planner-workspace";
 import { getTripById } from "@/lib/mock-data";
@@ -49,6 +50,7 @@ export default async function PlannerPage({
       </section>
 
       <section className="container-page py-8">
+        <GuestModeBar />
         <PlannerWorkspace
           initialTripId={initialTrip?.id}
           modelAvailable={modelAvailable}

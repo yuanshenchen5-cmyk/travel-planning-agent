@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 
@@ -20,8 +20,17 @@ export function AuthForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  const [isAnonymous, setIsAnonymous] = useState(false);
 
   const target = next?.startsWith("/") ? next : "/history";
+
+  useEffect(() => {
+    const supabase = getBrowserSupabase();
+    if (!supabase) return;
+    void supabase.auth.getUser().then(({ data }) => {
+      setIsAnonymous(Boolean(data.user?.is_anonymous));
+    });
+  }, []);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -48,6 +57,31 @@ export function AuthForm({
           setError(translateError(signInError.message));
           return;
         }
+        router.replace(target);
+        router.refresh();
+        return;
+      }
+
+      if (isAnonymous) {
+        const { data: updated, error: updateError } =
+          await supabase.auth.updateUser({
+            email: email.trim(),
+            password,
+          });
+
+        if (updateError) {
+          setError(translateError(updateError.message));
+          return;
+        }
+
+        if (updated.user?.is_anonymous) {
+          setInfo(
+            "确认邮件已发送。完成邮箱确认后，游客身份会转为正式账号，当前行程会一并保留。",
+          );
+          return;
+        }
+
+        setIsAnonymous(false);
         router.replace(target);
         router.refresh();
         return;
@@ -94,7 +128,10 @@ export function AuthForm({
         {(
           [
             { value: "login", label: "登录" },
-            { value: "register", label: "注册" },
+            {
+              value: "register",
+              label: isAnonymous ? "注册保留行程" : "注册",
+            },
           ] as const
         ).map((tab) => (
           <button
@@ -117,6 +154,12 @@ export function AuthForm({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {isAnonymous && (
+          <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] leading-relaxed text-sky-800">
+            当前是游客身份。在「注册保留行程」里填写邮箱和密码，即可把当前临时身份转为正式账号，已有行程会保留；登录其他账号则会离开游客数据。
+          </div>
+        )}
+
         <div>
           <label
             htmlFor="email"

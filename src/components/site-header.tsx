@@ -17,6 +17,7 @@ export function SiteHeader() {
   const router = useRouter();
   const [configured, setConfigured] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
+  const [isAnonymous, setIsAnonymous] = useState(false);
 
   useEffect(() => {
     const supabase = getBrowserSupabase();
@@ -25,12 +26,14 @@ export function SiteHeader() {
 
     void supabase.auth.getUser().then(({ data }) => {
       setEmail(data.user?.email ?? null);
+      setIsAnonymous(Boolean(data.user?.is_anonymous));
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setEmail(session?.user?.email ?? null);
+      setIsAnonymous(Boolean(session?.user?.is_anonymous));
     });
 
     return () => subscription.unsubscribe();
@@ -91,7 +94,26 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           {configured ? (
-            email ? (
+            isAnonymous ? (
+              <div className="flex items-center gap-1.5">
+                <span className="rounded-full bg-sky-600 px-2.5 py-1 text-[10px] font-medium text-white">
+                  游客模式
+                </span>
+                <Link
+                  href="/login"
+                  className="hidden rounded-full px-2.5 py-1 text-[11px] text-sky-700 transition hover:bg-sky-50 sm:block"
+                >
+                  注册保留
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="rounded-full px-2.5 py-1 text-[11px] text-ink-muted transition hover:text-ink"
+                >
+                  退出
+                </button>
+              </div>
+            ) : email ? (
               <div className="flex items-center gap-1.5">
                 <span
                   className="hidden max-w-[150px] truncate rounded-full bg-slate-100 px-2.5 py-1 text-[11px] text-ink-muted sm:block"
